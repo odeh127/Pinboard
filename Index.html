@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PinBoard · Visual Discovery</title>
+    <meta name="description" content="PinBoard is a visual discovery platform for inspiration, ideas, and creativity.">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #111;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            background-color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background-color: #5b21b6;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #5b21b6;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 700px;
+            margin: 0 20px;
+            background-color: #efefef;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 18px;
+            transition: background 0.2s;
+        }
+
+        .search-bar:hover {
+            background-color: #e2e2e2;
+        }
+
+        .search-bar i {
+            color: #767676;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+            font-size: 15px;
+            outline: none;
+            font-weight: 400;
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-icons .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5f5f5f;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-icons .icon-btn:hover {
+            background-color: #efefef;
+            color: #111;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffffff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #a0a0a0;
+            cursor: pointer;
+        }
+
+        /* --- Filter chips --- */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            padding: 16px 24px 8px 24px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background-color: #efefef;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: none;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .chip:hover {
+            background-color: #e2e2e2;
+        }
+
+        .chip.active {
+            background-color: #5b21b6;
+            color: white;
+        }
+
+        /* --- Masonry grid --- */
+        .masonry {
+            column-count: 5;
+            column-gap: 18px;
+            padding: 20px 24px 40px 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1200px) {
+            .masonry {
+                column-count: 4;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .masonry {
+                column-count: 3;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .masonry {
+                column-count: 2;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .masonry {
+                column-count: 1;
+            }
+        }
+
+        /* --- Pin card --- */
+        .pin {
+            break-inside: avoid;
+            margin-bottom: 18px;
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pin:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .pin-image {
+            width: 100%;
+            display: block;
+            background-color: #e9e9e9;
+            position: relative;
+        }
+
+        .pin-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* Overlay on hover */
+        .pin-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            transition: opacity 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+            pointer-events: none;
+        }
+
+        .pin:hover .pin-overlay {
+            opacity: 1;
+        }
+
+        .save-btn {
+            align-self: flex-end;
+            background-color: #5b21b6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: background 0.2s;
+        }
+
+        .save-btn:hover {
+            background-color: #4c1d95;
+        }
+
+        .pin-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px 12px 12px;
+            font-size: 13px;
+            color: #5f5f5f;
+            background: #fff;
+        }
+
+        .pin-title {
+            font-weight: 500;
+            color: #111;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .pin-likes {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pin-likes i {
+            font-size: 14px;
+        }
+
+        /* --- Bottom note --- */
+        .bottom-note {
+            text-align: center;
+            padding: 16px;
+            font-size: 14px;
+            color: #aaa;
+            border-top: 1px solid #eaeaea;
+            background: #fff;
+            margin-top: 10px;
+        }
+
+        .bottom-note i {
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-thumbtack"></i></div>
+            <span class="logo-text">PinBoard</span>
+        </div>
+
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search for inspiration, ideas, and more" aria-label="Search">
+        </div>
+
+        <div class="nav-icons">
+            <button class="icon-btn" aria-label="Notifications"><i class="far fa-bell"></i></button>
+            <button class="icon-btn" aria-label="Messages"><i class="far fa-comment-dots"></i></button>
+            <div class="avatar" role="button" aria-label="Profile"></div>
+        </div>
+    </header>
+
+    <!-- Filter chips -->
+    <div class="filter-bar">
+        <button class="chip active">All</button>
+        <button class="chip">Home decor</button>
+        <button class="chip">Food</button>
+        <button class="chip">Travel</button>
+        <button class="chip">Fashion</button>
+        <button class="chip">Art</button>
+        <button class="chip">Wedding</button>
+        <button class="chip">DIY</button>
+        <button class="chip">Nature</button>
+        <button class="chip">Photography</button>
+        <button class="chip">Interior</button>
+        <button class="chip">Outfits</button>
+    </div>
+
+    <!-- Masonry grid -->
+    <div class="masonry" id="masonryGrid"></div>
+
+    <div class="bottom-note">
+        <i class="far fa-lightbulb"></i> Discover more ideas · <i class="far fa-heart"></i> Save what you love
+    </div>
+
+    <script>
+        // --------------------------------------------------------------
+        // SAFE IMAGE SOURCE: picsum.photos
+        // Picsum provides random placeholder images from Unsplash
+        // specifically for placeholders/demos. No copyright issues.
+        // We use seeded URLs to get consistent, varied images.
+        // --------------------------------------------------------------
+
+        const pinsData = [
+            { title: "Cozy living room", likes: 124, seed: "livingroom1" },
+            { title: "Minimalist workspace", likes: 89, seed: "workspace1" },
+            { title: "Avocado toast", likes: 245, seed: "food1" },
+            { title: "Mountain lake", likes: 542, seed: "mountain1" },
+            { title: "Abstract art", likes: 76, seed: "art1" },
+            { title: "Boho bedroom", likes: 321, seed: "bedroom1" },
+            { title: "Coffee & book", likes: 198, seed: "coffee1" },
+            { title: "Summer outfit", likes: 412, seed: "fashion1" },
+            { title: "Ceramic vases", likes: 67, seed: "vases1" },
+            { title: "City lights", likes: 156, seed: "city1" },
+            { title: "Fresh flowers", likes: 113, seed: "flowers1" },
+            { title: "Modern kitchen", likes: 287, seed: "kitchen1" },
+            { title: "Hiking trail", likes: 92, seed: "hiking1" },
+            { title: "Pastel nails", likes: 183, seed: "nails1" },
+            { title: "Vintage camera", likes: 74, seed: "camera1" },
+            { title: "Ocean waves", likes: 632, seed: "ocean1" },
+            { title: "Loft apartment", likes: 154, seed: "loft1" },
+            { title: "Sushi platter", likes: 218, seed: "sushi1" },
+            { title: "Desert vibes", likes: 97, seed: "desert1" },
+            { title: "Cozy knitwear", likes: 201, seed: "knit1" },
+            { title: "Green plants", likes: 132, seed: "plants1" },
+            { title: "Art gallery", likes: 55, seed: "gallery1" },
+            { title: "Bridal bouquet", likes: 367, seed: "bridal1" },
+            { title: "Sneaker collection", likes: 145, seed: "sneaker1" },
+            { title: "Winter cabin", likes: 276, seed: "winter1" },
+            { title: "Matcha latte", likes: 81, seed: "matcha1" },
+            { title: "Workspace goals", likes: 168, seed: "desk1" },
+            { title: "Sunset silhouette", likes: 389, seed: "sunset1" },
+            { title: "Ceramic plates", likes: 63, seed: "plates1" },
+            { title: "Urban architecture", likes: 211, seed: "urban1" },
+            { title: "Morning yoga", likes: 305, seed: "yoga1" },
+            { title: "Vintage car", likes: 94, seed: "car1" },
+            { title: "Forest path", likes: 448, seed: "forest1" },
+            { title: "Chocolate cake", likes: 267, seed: "cake1" },
+            { title: "Beach sunset", likes: 523, seed: "beach1" },
+            { title: "Potted succulents", likes: 128, seed: "succulent1" },
+            { title: "Wedding table", likes: 189, seed: "wedding1" },
+            { title: "Leather boots", likes: 76, seed: "boots1" },
+            { title: "Paint palette", likes: 102, seed: "paint1" },
+            { title: "City skyline", likes: 344, seed: "skyline1" },
+            { title: "Autumn leaves", likes: 157, seed: "autumn1" },
+            { title: "Cozy reading nook", likes: 233, seed: "reading1" },
+            { title: "Denim jacket", likes: 88, seed: "denim1" },
+            { title: "Mountain sunrise", likes: 612, seed: "sunrise1" },
+            { title: "Street food", likes: 195, seed: "streetfood1" },
+            { title: "Minimalist interior", likes: 145, seed: "minimal1" },
+            { title: "Garden flowers", likes: 176, seed: "garden1" },
+            { title: "Ski slopes", likes: 209, seed: "ski1" },
+            { title: "Coffee art", likes: 91, seed: "coffeeart1" }
+        ];
+
+        // Get the container
+        const grid = document.getElementById('masonryGrid');
+
+        // Build pins using picsum.photos (safe for public use)
+        pinsData.forEach((pin) => {
+            const pinDiv = document.createElement('div');
+            pinDiv.className = 'pin';
+
+            // --- Image wrapper ---
+            const imgWrapper = document.createElement('div');
+            imgWrapper.className = 'pin-image';
+
+            const img = document.createElement('img');
+            // picsum.photos: safe placeholder service, free to use
+            // Random size between 300-500px wide, height varies for masonry
+            const width = 400;
+            const height = 300 + Math.floor(Math.random() * 300);
+            img.src = `https://picsum.photos/seed/${pin.seed}/${width}/${height}`;
+            img.alt = pin.title;
+            img.loading = 'lazy';
+            img.style.backgroundColor = '#e9e9e9';
+
+            // --- Overlay ---
+            const overlay = document.createElement('div');
+            overlay.className = 'pin-overlay';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'save-btn';
+            saveBtn.textContent = 'Save';
+            saveBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                saveBtn.textContent = 'Saved ✓';
+                saveBtn.style.backgroundColor = '#2e7d32';
+                setTimeout(() => {
+                    saveBtn.textContent = 'Save';
+                    saveBtn.style.backgroundColor = '#5b21b6';
+                }, 1200);
+            });
+
+            overlay.appendChild(saveBtn);
+            imgWrapper.appendChild(img);
+            imgWrapper.appendChild(overlay);
+
+            // --- Meta row ---
+            const meta = document.createElement('div');
+            meta.className = 'pin-meta';
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'pin-title';
+            titleSpan.textContent = pin.title;
+
+            const likesSpan = document.createElement('span');
+            likesSpan.className = 'pin-likes';
+            likesSpan.innerHTML = `<i class="far fa-heart"></i> ${pin.likes}`;
+
+            meta.appendChild(titleSpan);
+            meta.appendChild(likesSpan);
+
+            // --- Assemble ---
+            pinDiv.appendChild(imgWrapper);
+            pinDiv.appendChild(meta);
+            grid.appendChild(pinDiv);
+        });
+
+        // Filter chip interactivity (visual only)
+        const chips = document.querySelectorAll('.chip');
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
